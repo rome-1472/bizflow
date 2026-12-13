@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BizFlow - Business Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0c1020;color:#f5f6ff}
+header{padding:20px;background:#141a2e;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29314a}
+.logo{font-size:25px;font-weight:bold;color:#8b82ff}
+.logo span{color:white}
+header small{color:#9ba5c3}
+.container{padding:20px;max-width:1100px;margin:auto}
+h1{font-size:26px;margin-bottom:5px}
+.muted{color:#98a2bd;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+.card{background:#171e33;padding:18px;border:1px solid #29314a;border-radius:14px}
+.card small{color:#a5aec8}
+.value{font-size:25px;font-weight:bold;margin-top:12px}
+.green{color:#43d99b}
+.purple{color:#9b91ff}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 18px}
+nav button{background:#1b2340;color:#c7cce0;border:0;padding:12px 15px;border-radius:9px;white-space:nowrap}
+nav button.active{background:#7166ef;color:white}
+.panel{background:#171e33;border:1px solid #29314a;padding:18px;border-radius:14px;margin-bottom:16px}
+h2{font-size:19px;margin-top:0}
+input,select{width:100%;padding:13px;margin:7px 0;background:#0e1528;color:white;border:1px solid #35405c;border-radius:8px}
+button{cursor:pointer}
+.primary{background:#7166ef;color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:bold}
+.item{padding:13px 0;border-bottom:1px solid #29314a;display:flex;justify-content:space-between;gap:10px}
+.item:last-child{border:0}
+.hidden{display:none}
+.insight{border-left:3px solid #8b82ff;padding:10px;margin:12px 0;background:#202744;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:12px 5px;border-bottom:1px solid #303951}
+footer{text-align:center;color:#69738f;padding:25px;font-size:12px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Biz<span>Flow</span></div>
+<small>🇪🇹 Ethiopia · ETB</small>
+</header>
+
+<div class="container">
+<h1>Business Dashboard</h1>
+<p class="muted">Welcome back! Here's your business overview.</p>
+
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('inventory',this)">Inventory</button>
+<button onclick="show('expenses',this)">Expenses</button>
+<button onclick="show('customers',this)">Customers</button>
+<button onclick="show('assistant',this)">AI Assistant</button>
+</nav>
+
+<section id="dashboard">
+<div class="cards">
+<div class="card"><small>Total Revenue</small><div class="value green" id="revenue">0 ETB</div></div>
+<div class="card"><small>Total Expenses</small><div class="value" id="expenseTotal">0 ETB</div></div>
+<div class="card"><small>Net Profit</small><div class="value purple" id="profit">0 ETB</div></div>
+<div class="card"><small>Products</small><div class="value" id="productCount">0</div></div>
+</div>
+<div class="panel">
+<h2>Recent Sales</h2>
+<div id="recentSales" class="muted">No sales recorded yet.</div>
+</div>
+<div class="panel">
+<h2>Business Overview</h2>
+<div id="overview" class="muted">Start adding sales, products and expenses to see your business statistics.</div>
+</div>
+</section>
+
+<section id="sales" class="hidden">
+<div class="panel">
+<h2>Record a Sale</h2>
+<input id="saleName" placeholder="Product name">
+<input id="saleAmount" type="number" placeholder="Sale amount (ETB)">
+<button class="primary" onclick="addSale()">+ Add Sale</button>
+</div>
+<div class="panel"><h2>Sales History</h2><div id="salesList"></div></div>
+</section>
+
+<section id="inventory" class="hidden">
+<div class="panel">
+<h2>Add Product</h2>
+<input id="productName" placeholder="Product name">
+<input id="productQty" type="number" placeholder="Quantity">
+<input id="productPrice" type="number" placeholder="Selling price (ETB)">
+<button class="primary" onclick="addProduct()">+ Add Product</button>
+</div>
+<div class="panel"><h2>Inventory</h2><div id="inventoryList"></div></div>
+</section>
+
+<section id="expenses" class="hidden">
+<div class="panel">
+<h2>Record Expense</h2>
+<input id="expenseName" placeholder="Expense description">
+<input id="expenseAmount" type="number" placeholder="Amount (ETB)">
+<button class="primary" onclick="addExpense()">+ Add Expense</button>
+</div>
+<div class="panel"><h2>Expense History</h2><div id="expenseList"></div></div>
+</section>
+
+<section id="customers" class="hidden">
+<div class="panel">
+<h2>Add Customer</h2>
+<input id="customerName" placeholder="Customer name">
+<input id="customerPhone" placeholder="Phone number">
+<button class="primary" onclick="addCustomer()">+ Add Customer</button>
+</div>
+<div class="panel"><h2>Customers</h2><div id="customerList"></div></div>
+</section>
+
+<section id="assistant" class="hidden">
+<div class="panel">
+<h2>✨ BizFlow AI Assistant</h2>
+<p class="muted">Your business insights assistant.</p>
+<div id="insights"></div>
+<p class="muted">Ask about your business</p>
+<input id="question" placeholder="How much profit did I make?">
+<button class="primary" onclick="askAI()">Ask BizFlow</button>
+<div id="answer" class="insight" style="display:none"></div>
+</div>
+</section>
+<footer>BizFlow © 2026 · Helping Ethiopian businesses grow 🇪🇹</footer>
+</div>
+
+<script>
+const load=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+let sales=load("bf_sales"),products=load("bf_products"),expenses=load("bf_expenses"),customers=load("bf_customers");
+
+function save(){
+localStorage.setItem("bf_sales",JSON.stringify(sales));
+localStorage.setItem("bf_products",JSON.stringify(products));
+localStorage.setItem("bf_expenses",JSON.stringify(expenses));
+localStorage.setItem("bf_customers",JSON.stringify(customers));
+render();
+}
+
+function money(n){return Number(n).toLocaleString("en-US")+" ETB"}
+
+function show(id,btn){
+document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function addSale(){
+let name=saleName.value.trim(),amount=Number(saleAmount.value);
+if(!name||amount<=0)return alert("Enter a product and valid amount.");
+sales.unshift({name,amount,date:new Date().toLocaleDateString()});
+saleName.value="";saleAmount.value="";save();
+}
+
+function addProduct(){
+let name=productName.value.trim(),qty=Number(productQty.value),price=Number(productPrice.value);
+if(!name||qty<=0||price<=0)return alert("Enter valid product details.");
+products.push({name,qty,price});productName.value="";productQty.value="";productPrice.value="";save();
+}
+
+function addExpense(){
+let name=expenseName.value.trim(),amount=Number(expenseAmount.value);
+if(!name||amount<=0)return alert("Enter a valid expense.");
+expenses.unshift({name,amount,date:new Date().toLocaleDateString()});
+expenseName.value="";expenseAmount.value="";save();
+}
+
+function addCustomer(){
+let name=customerName.value.trim(),phone=customerPhone.value.trim();
+if(!name)return alert("Enter customer name.");
+customers.push({name,phone});customerName.value="";customerPhone.value="";save();
+}
+
+function render(){
+let revenue=sales.reduce((a,s)=>a+s.amount,0);
+let costs=expenses.reduce((a,e)=>a+e.amount,0);
+document.getElementById("revenue").textContent=money(revenue);
+document.getElementById("expenseTotal").textContent=money(costs);
+document.getElementById("profit").textContent=money(revenue-costs);
+document.getElementById("productCount").textContent=products.length;
+
+document.getElementById("recentSales").innerHTML=sales.slice(0,5).map(s=>`<div class="item"><span>${safe(s.name)}</span><b class="green">${money(s.amount)}</b></div>`).join("")||"No sales recorded yet.";
+
+document.getElementById("salesList").innerHTML=sales.map(s=>`<div class="item"><span>${safe(s.name)}<br><small>${s.date}</small></span><b>${money(s.amount)}</b></div>`).join("")||"No sales yet.";
+
+document.getElementById("inventoryList").innerHTML=products.map((p,i)=>`<div class="item"><span>${safe(p.name)}<br><small>${p.qty} units · ${money(p.price)} each</small></span><button onclick="deleteProduct(${i})">Delete</button></div>`).join("")||"No products yet.";
+
+document.getElementById("expenseList").innerHTML=expenses.map(e=>`<div class="item"><span>${safe(e.name)}<br><small>${e.date}</small></span><b>${money(e.amount)}</b></div>`).join("")||"No expenses yet.";
+
+document.getElementById("customerList").innerHTML=customers.map(c=>`<div class="item"><span>${safe(c.name)}</span><span>${safe(c.phone)}</span></div>`).join("")||"No customers yet.";
+
+document.getElementById("overview").textContent=`You have ${sales.length} sales, ${products.length} products and ${customers.length} customers. Your recorded profit is ${money(revenue-costs)}.`;
+
+document.getElementById("insights").innerHTML=
+`<div class="insight">Total revenue: ${money(revenue)}</div>
+<div class="insight">Total expenses: ${money(costs)}</div>
+<div class="insight">Net profit: ${money(revenue-costs)}</div>
+<div class="insight">${products.filter(p=>p.qty<=5).length} products have low stock (5 or fewer units).</div>`;
+}
+
+function deleteProduct(i){if(confirm("Delete this product?")){products.splice(i,1);save();}}
+
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function askAI(){
+let q=document.getElementById("question").value.toLowerCase();
+let revenue=sales.reduce((a,s)=>a+s.amount,0);
+let costs=expenses.reduce((a,e)=>a+e.amount,0);
+let answer="I can help you understand your recorded business data. Try asking about sales, expenses, profit or inventory.";
+if(q.includes("profit"))answer="Your recorded net profit is "+money(revenue-costs)+".";
+else if(q.includes("sale")||q.includes("revenue"))answer="Your total recorded sales are "+money(revenue)+".";
+else if(q.includes("expense"))answer="Your recorded expenses are "+money(costs)+".";
+else if(q.includes("stock")||q.includes("inventory"))answer="You have "+products.length+" products. "+products.filter(p=>p.qty<=5).length+" have 5 or fewer units remaining.";
+else if(q.includes("customer"))answer="You have "+customers.length+" registered customers.";
+let box=document.getElementById("answer");box.style.display="block";box.textContent=answer;
+}
+render();
+</script>
+</body>
+</html>
